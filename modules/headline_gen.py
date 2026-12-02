@@ -5,9 +5,11 @@ Stage 1: Read and understand the complete article.
 Stage 2: Generate distinct Pinterest headline angles.
 Stage 3: Independently evaluate and approve the exact wording.
 
-Provider order:
-1. Groq / GPT-OSS 120B
-2. Cerebras / GPT-OSS 120B
+Provider & Model order (Quality-Boosted Hybrid):
+- Stage 1 (Analysis)   : gemini-3.5-flash-lite -> gemini-3.1-flash-lite
+- Stage 2 (Generation) : gemini-3.5-flash-lite -> gemini-3.1-flash-lite
+- Stage 3 (Evaluation) : gemini-4-hydrogen -> gemini-3.1-flash-lite -> gemini-3.5-flash-lite
+- Final fallback       : Cerebras / gpt-oss-120b (if CEREBRAS_API_KEY is configured)
 
 The public generate_headline() interface and return keys remain compatible
 with main.py.
@@ -23,12 +25,30 @@ import time
 
 log = logging.getLogger(__name__)
 
-GROQ_MODEL = "openai/gpt-oss-120b"
+GEMINI_STAGE_MODELS = {
+    "analysis": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+    "generation": ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
+    "evaluation": (
+        "gemini-4-hydrogen",
+        "gemini-3.1-flash-lite",
+        "gemini-3.5-flash-lite",
+    ),
+}
+
+# Minimum spacing per model to stay safely below RPM limits
+# (5 RPM -> 12.5s minimum spacing; 15 RPM -> 4.2s minimum spacing)
+MODEL_MIN_INTERVAL_SECONDS = {
+    "gemini-4-hydrogen": 12.5,
+    "gemini-3.5-flash-lite": 4.2,
+    "gemini-3.1-flash-lite": 4.2,
+}
+
 CEREBRAS_MODEL = "gpt-oss-120b"
 
-# This circuit breaker lasts for the lifetime of the current Python process.
-# A new GitHub Actions run starts with Groq available again.
-GROQ_DAILY_LIMIT_REACHED = False
+# Process-lifetime circuit breaker: once a Gemini model hits a quota/429
+# error in this run, skip it cleanly instead of hammering rate limits.
+EXHAUSTED_GEMINI_MODELS: set[str] = set()
+_LAST_MODEL_CALL_AT: dict[str, float] = {}
 
 NUMBER_WORDS = (
     "one", "two", "three", "four", "five", "six",
@@ -541,105 +561,90 @@ def _combined_prompt(system_prompt: str, prompt: str) -> str:
 
 def _log_usage(provider: str, response) -> None:
     usage = getattr(response, "usage", None)
-    if not usage:
+    if usage:
+        log.info(
+            "  %s usage: prompt=%s completion=%s total=%s tokens",
+            provider,
+            getattr(usage, "prompt_tokens", "?"),
+            getattr(usage, "completion_tokens", "?"),
+            getattr(usage, "total_tokens", "?"),
+        )
         return
 
-    log.info(
-        "  %s usage: prompt=%s completion=%s total=%s tokens",
-        provider,
-        getattr(usage, "prompt_tokens", "?"),
-        getattr(usage, "completion_tokens", "?"),
-        getattr(usage, "total_tokens", "?"),
-    )
+    meta = getattr(response, "usage_metadata", None)
+    if meta:
+        log.info(
+            "  %s usage: prompt=%s completion=%s total=%s tokens",
+            provider,
+            getattr(meta, "prompt_token_count", "?"),
+            getattr(meta, "candidates_token_count", "?"),
+            getattr(meta, "total_token_count", "?"),
+        )
 
 
-def _is_groq_daily_limit_error(exc: Exception) -> bool:
-    error_text = str(getattr(exc, "body", "") or exc).casefold()
+def _pace_gemini_model(model: str) -> None:
+    min_interval = MODEL_MIN_INTERVAL_SECONDS.get(model, 4.2)
+    last_call = _LAST_MODEL_CALL_AT.get(model)
+    if last_call is not None:
+        elapsed = time.monotonic() - last_call
+        if elapsed < min_interval:
+            wait_s = min_interval - elapsed
+            log.info("  RPM pacing [%s]: sleeping %.1fs", model, wait_s)
+            time.sleep(wait_s)
+    _LAST_MODEL_CALL_AT[model] = time.monotonic()
 
+
+def _is_gemini_quota_error(exc: Exception) -> bool:
+    error_text = str(exc).casefold()
     return any(
         marker in error_text
         for marker in (
-            "tokens per day",
-            "per-day",
-            "daily token",
-            "tpd",
+            "429",
+            "resource_exhausted",
+            "quota",
+            "rate limit",
         )
     )
 
 
-def _try_groq(
+def _try_gemini(
+    model: str,
     prompt: str,
     system_prompt: str,
     temperature: float = 0.7,
-    max_completion_tokens: int = 4096,
+    stage: str = "unspecified",
 ) -> dict:
-    global GROQ_DAILY_LIMIT_REACHED
+    from google import genai
+    from google.genai import types
 
-    from groq import Groq
-
-    api_key = os.getenv("GROQ_API_KEY")
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("GROQ_API_KEY is not configured.")
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
 
-    client = Groq(api_key=api_key, max_retries=0)
+    client = genai.Client(api_key=api_key)
 
-    request_args = {
-        "model": GROQ_MODEL,
-        "messages": [{
-            "role": "user",
-            "content": _combined_prompt(system_prompt, prompt),
-        }],
-        "temperature": temperature,
-        "max_completion_tokens": max_completion_tokens,
-        "response_format": {"type": "json_object"},
-        "reasoning_effort": "medium",
-        "include_reasoning": False,
+    config_kwargs = {
+        "system_instruction": system_prompt.strip(),
+        "response_mime_type": "application/json",
     }
+    if not model.startswith("gemini-4"):
+        config_kwargs["temperature"] = temperature
 
-    try:
-        response = client.chat.completions.create(**request_args)
+    _pace_gemini_model(model)
 
-    except Exception as exc:
-        status_code = getattr(exc, "status_code", None)
-        is_daily_limit = _is_groq_daily_limit_error(exc)
+    response = client.models.generate_content(
+        model=model,
+        contents=prompt.strip(),
+        config=types.GenerateContentConfig(**config_kwargs),
+    )
+    _log_usage(f"Gemini/{model}", response)
 
-        if is_daily_limit:
-            GROQ_DAILY_LIMIT_REACHED = True
-            log.error(
-                "  Groq daily token limit reached. "
-                "Groq will be skipped for the rest of this workflow run."
-            )
-
-        # Do not retry a daily quota limit or a non-rate-limit API error.
-        if status_code != 429 or is_daily_limit:
-            raise
-
-        headers = getattr(
-            getattr(exc, "response", None), "headers", {}
-        ) or {}
-
-        try:
-            wait_seconds = min(
-                30.0, max(1.0, float(headers.get("retry-after", 5)))
-            )
-        except (TypeError, ValueError):
-            wait_seconds = 5.0
-
-        log.warning(
-            "  Groq temporary rate limit; waiting %.1fs before one retry",
-            wait_seconds,
-        )
-
-        time.sleep(wait_seconds)
-        response = client.chat.completions.create(**request_args)
-
-    _log_usage("Groq", response)
-
-    content = response.choices[0].message.content
+    content = getattr(response, "text", None)
     if not content:
-        raise ValueError("Groq returned an empty response.")
+        raise ValueError(f"Gemini/{model} returned an empty response.")
 
-    return _parse_response(content)
+    parsed = _parse_response(content)
+    return _validate_stage_response(parsed, stage)
 
 
 def _try_cerebras(
@@ -652,8 +657,6 @@ def _try_cerebras(
     """
     Call Cerebras once, then make one focused recovery request only when
     its response is empty, malformed JSON, or structurally invalid.
-
-    API/network errors are allowed to propagate without an automatic retry.
     """
 
     from cerebras.cloud.sdk import Cerebras
@@ -680,7 +683,6 @@ def _try_cerebras(
         "response_format": {"type": "json_object"},
     }
 
-    # First Cerebras attempt. API errors are not caught or retried here.
     response = client.chat.completions.create(**request_args)
     _log_usage("Cerebras", response)
 
@@ -701,8 +703,6 @@ def _try_cerebras(
             first_error_message,
         )
 
-    # One focused retry. Keep the original instructions and task, but make
-    # the recovery requirement explicit and use a lower temperature.
     recovery_prompt = (
         prompt.strip()
         + "\n\n"
@@ -728,8 +728,6 @@ def _try_cerebras(
         stage,
     )
 
-    # Deliberately outside the parse/validation try block: provider API
-    # failures on this request should propagate, not trigger another retry.
     retry_response = client.chat.completions.create(**retry_args)
     _log_usage("Cerebras retry", retry_response)
 
@@ -759,94 +757,85 @@ def _call_model(
     stage: str = "unspecified",
 ) -> dict:
     """
-    Try Groq first unless its daily quota has already been exhausted.
-
-    If Groq fails or returns an unusable response, use Cerebras. Once a
-    daily Groq quota error is detected, skip Groq for the rest of this
-    Python process and send later requests directly to Cerebras.
+    Quality-Boosted Hybrid routing:
+    - Stages 1 & 2: gemini-3.5-flash-lite -> gemini-3.1-flash-lite
+    - Stage 3     : gemini-4-hydrogen -> gemini-3.1-flash-lite -> gemini-3.5-flash-lite
+    - Fallback    : Cerebras (if CEREBRAS_API_KEY is configured)
     """
 
-    groq_key = os.getenv("GROQ_API_KEY")
+    gemini_key = os.getenv("GEMINI_API_KEY")
     cerebras_key = os.getenv("CEREBRAS_API_KEY")
+    errors = []
 
-    if groq_key and not GROQ_DAILY_LIMIT_REACHED:
-        log.info(
-            "  AI provider [%s]: Groq / %s",
+    if gemini_key:
+        models = GEMINI_STAGE_MODELS.get(
             stage,
-            GROQ_MODEL,
+            ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite"),
         )
 
+        for model in models:
+            if model in EXHAUSTED_GEMINI_MODELS:
+                log.info(
+                    "  AI provider [%s]: skipping %s (exhausted earlier in this run).",
+                    stage,
+                    model,
+                )
+                continue
+
+            log.info("  AI provider [%s]: Gemini / %s", stage, model)
+
+            try:
+                return _try_gemini(
+                    model=model,
+                    prompt=prompt,
+                    system_prompt=system_prompt,
+                    temperature=temperature,
+                    stage=stage,
+                )
+            except Exception as exc:
+                errors.append(f"{model}: {exc}")
+                if _is_gemini_quota_error(exc):
+                    EXHAUSTED_GEMINI_MODELS.add(model)
+                    log.warning(
+                        "  Gemini model %s hit quota/rate limit during %s; "
+                        "circuit-breaking it for the rest of this run.",
+                        model,
+                        stage,
+                    )
+                else:
+                    log.warning(
+                        "  Gemini model %s failed during %s: %s",
+                        model,
+                        stage,
+                        exc,
+                    )
+
+    if cerebras_key:
+        log.info(
+            "  AI fallback [%s]: Cerebras / %s",
+            stage,
+            CEREBRAS_MODEL,
+        )
         try:
-            result = _try_groq(
+            return _try_cerebras(
                 prompt,
                 system_prompt,
                 temperature,
                 max_completion_tokens,
+                stage=stage,
             )
-            return _validate_stage_response(result, stage)
+        except Exception as cerebras_error:
+            errors.append(f"Cerebras: {cerebras_error}")
 
-        except Exception as groq_error:
-            log.warning(
-                "  Groq failed during %s; switching to Cerebras: %s",
-                stage,
-                groq_error,
-            )
-
-            if not cerebras_key:
-                raise RuntimeError(
-                    f"Groq failed during {stage} and "
-                    f"CEREBRAS_API_KEY is not configured: {groq_error}"
-                ) from groq_error
-
-            log.info(
-                "  AI fallback [%s]: Cerebras / %s",
-                stage,
-                CEREBRAS_MODEL,
-            )
-
-            try:
-                return _try_cerebras(
-                    prompt,
-                    system_prompt,
-                    temperature,
-                    max_completion_tokens,
-                    stage=stage,
-                )
-            except Exception as cerebras_error:
-                log.exception(
-                    "Cerebras fallback failed during %s.",
-                    stage,
-                )
-                raise RuntimeError(
-                    f"Both AI providers failed during {stage}. "
-                    f"Groq: {groq_error}. "
-                    f"Cerebras: {cerebras_error}"
-                ) from cerebras_error
-
-    if groq_key and GROQ_DAILY_LIMIT_REACHED:
-        log.info(
-            "  AI provider [%s]: skipping Groq because its daily quota "
-            "was exhausted earlier in this workflow run.",
-            stage,
-        )
-
-    if cerebras_key:
-        log.info(
-            "  AI provider [%s]: Cerebras / %s",
-            stage,
-            CEREBRAS_MODEL,
-        )
-        return _try_cerebras(
-            prompt,
-            system_prompt,
-            temperature,
-            max_completion_tokens,
-            stage=stage,
+    if not gemini_key and not cerebras_key:
+        raise RuntimeError(
+            "No usable AI provider is configured. Add GEMINI_API_KEY "
+            "(or CEREBRAS_API_KEY) to GitHub Actions secrets."
         )
 
     raise RuntimeError(
-        "No usable AI provider is configured. Add GROQ_API_KEY or "
-        "CEREBRAS_API_KEY to GitHub Actions secrets."
+        f"All configured AI models failed during {stage}. "
+        + " | ".join(errors)
     )
 
 
@@ -906,7 +895,6 @@ def _build_headline_prompt(
     analysis: dict,
     recent_headlines: list[str],
 ) -> str:
-    # The full article was already read in Stage 1.
     del body
 
     return f"""
@@ -1173,9 +1161,6 @@ def _select_valid_result(
             "previous headline."
         )
 
-    # Preserve the researched preference for numbered Pinterest headlines.
-    # This is a modest tie-breaking advantage, not permission to select an
-    # unapproved headline or one that fails the editorial quality gates.
     selected = max(
         available,
         key=lambda item: (
