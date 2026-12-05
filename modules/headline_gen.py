@@ -92,33 +92,40 @@ FAMILIES = """
    Use when the article supports recognition of an underlying reality.
    Do not diagnose from one isolated behaviour.
 
-3. WHEN — CONDITIONAL REVELATION
+3. WHEN — OPEN-LOOP CONDITIONAL REVELATION
    Family ID: when_conditional_revelation
 
-   Core structure:
-   "When [a particular situation, condition or event occurs],
-   [something meaningful becomes visible, happens, changes or is revealed]."
+   Core open-loop structures:
+   - "When [Condition/Situation], [Person] [Does/Reacts/Slips Up] In These [N] Ways"
+   - "When [Condition/Situation], [Person] Says These [N] Things"
+   - "When [Condition/Situation], Watch For These [N] [Signs/Shifts/Red Flags]"
+   - "When [Condition/Situation], These [N] Things Happen Next"
+   - "When [Condition/Situation], Avoid Making These [N] Mistakes"
 
-   The second half can reveal behaviours, signs, words, reactions, choices,
-   relationship changes, consequences, risks, patterns or unexpected outcomes.
-   It is not restricted to behaviours or numbered lists.
+   CRITICAL: WHEN must ALWAYS leave an open loop that points forward to an
+   unrevealed set ("These [N] ...") waiting inside the article. It must NEVER
+   deliver a standalone quote, verdict, poetic contrast, or complete summary
+   on the pin.
 
-   Editorial test: Given this condition or event, what meaningful thing
-   becomes visible, happens, changes or should be understood?
+   Editorial test: Does the reader already know the takeaway from the pin
+   alone, or must they click the article to uncover the [N] specific items?
 
-4. IF — CONDITIONAL DISCOVERY
+4. IF — OPEN-LOOP CONDITIONAL DISCOVERY
    Family ID: if_conditional_discovery
 
-   Core structure:
-   "If [a particular condition is true, a person does something, or a
-   situation exists], [a meaningful insight, outcome or revelation follows]."
+   Core open-loop structures:
+   - "If You Notice These [N] [Things/Signs/Habits] In [Person], [Meaningful Realization/Outcome]"
+   - "If [Person] Does These [N] Things, [Hidden Reality / Warning]"
+   - "If You're [Condition/Boundary], Watch Out For These [N] [Reactions/Tactics]"
+   - "If You Want [Outcome] After [Condition], Start With These [N] [Steps/Shifts]"
+   - "If [Condition], Here Are [N] Things [Person] Won't Tell You"
 
-   The second half can reveal interpretations, experiences, outcomes,
-   implications, signs, patterns, consequences, advice or discoveries.
-   It is not restricted to checklists or reader self-recognition.
+   CRITICAL: IF must ALWAYS point forward to an unrevealed set ("These [N] ..."
+   or "Here Are [N] ...") inside the article so the reader must click to get
+   the specifics. Never write a standalone aphorism or self-contained insight.
 
-   Editorial test: If this condition applies, what meaningful insight,
-   outcome, implication or discovery follows from the article?
+   Editorial test: Does the headline require a click to uncover the [N]
+   specific items, signs, steps or truths?
 
 5. UNCOMFORTABLE TRUTH
    "The Dark Side Of [Familiar Subject] No One Talks About."
@@ -139,14 +146,14 @@ FAMILIES = """
    "[Number] Things [Person] Does That Slowly [Specific Consequence]."
 
 9. DIRECT INSTRUCTION / DISCOVERY
-   "If [Specific Problem], Do [Specific Action]."
-   "If [Person] [Behaviour], Stop Doing This [Specific Thing]."
-   "[Specific Situation] — Here's Why It Happens / What It Means."
+   "If [Specific Problem], Start With These [N] [Actions/Shifts]."
+   "If [Person] [Behaviour], Avoid These [N] Mistakes."
+   "[Specific Situation] — Here Are [N] Reasons Why It Happens / What It Means."
    Promise an action only when the article actually gives useful advice.
 
-WHEN and IF are broad editorial frames, not topic categories.
-WHEN frames what becomes visible or happens under a condition or event.
-IF frames what follows, is implied or can be discovered when a condition applies.
+WHEN and IF are open-loop CTR frames, never closed-loop quote cards.
+Every WHEN or IF headline must open a curiosity gap that points forward to
+an unrevealed set inside the article.
 """
 
 EDITORIAL_DNA = """
@@ -154,12 +161,18 @@ The target blogger's headline instincts are:
 
 - Start with a recognisable person, relationship, behaviour or situation.
 - Make the reader understand the subject immediately.
-- Promise a concrete inventory, sign, explanation, consequence or discovery.
-- Create curiosity through recognition and interpretation, not vague drama.
+- Promise a concrete inventory, sign, explanation, consequence or discovery
+  waiting inside the article.
+- OPEN-LOOP CTR RULE: The goal is blog click-throughs, NOT quote-card saves.
+  Never resolve the insight or deliver the punchline on the pin.
+- Point forward with unresolved hooks ("These 6 Ways", "These 5 Things",
+  "These 7 Signs", "These 5 Mistakes") so readers must click to discover the
+  details.
+- Create curiosity through an unresolved gap, not a finished quote.
 - Use direct, plain language with a strong reader-facing angle.
 - Prefer specific relationship nouns and verbs over abstract emotional language.
-- Make the headline feel like a useful discovery, not a sentence lifted from
-  an essay.
+- Make the headline feel like a clickable discovery, never a standalone essay
+  quote or affirmation.
 - Numbered packaging is the default when the article supports a real count.
 - A strong headline can be uncomfortable, but it must remain accurate.
 - Do not copy the research examples. Reproduce their editorial instincts.
@@ -247,25 +260,29 @@ genuinely countable material. For ten candidates, aim for nine numbered
 candidates when the evidence supports that many. This is a target for the
 candidate mix, not permission to invent lists or inflate counts.
 
-CANDIDATE DIVERSITY:
+CANDIDATE DIVERSITY & OPEN-LOOP REQUIREMENT FOR WHEN & IF:
 Generate ten distinct candidates. Give WHEN and IF deliberate attention:
-- Aim to include two WHEN candidates when distinct conditional-revelation
-  angles are supported.
-- Aim to include two IF candidates when distinct conditional-discovery
-  angles are supported.
-- WHEN may reveal behaviours, signs, words, reactions, relationship changes,
-  consequences, risks or any other meaningful supported outcome.
-- IF may reveal interpretations, outcomes, implications, experiences, signs,
-  consequences, advice or other supported discoveries.
-- Neither family is restricted to lists, behaviours or signs.
-- Do not force either family if the article offers no truthful, compelling
-  angle.
+- Aim to include two WHEN candidates when distinct open-loop angles are
+  supported.
+- Aim to include two IF candidates when distinct open-loop angles are
+  supported.
+- Every WHEN and IF candidate MUST leave an unresolved information gap using
+  a forward pointer such as "These [N] Ways", "These [N] Things",
+  "These [N] Signs", "These [N] Phrases", "These [N] Mistakes", or
+  "These [N] Shifts" that requires clicking the article to uncover.
+- Do not force either family if the article offers no truthful, countable
+  open-loop angle.
 
 Use remaining slots for distinct actions, statements, hidden signs,
 consequences, uncomfortable truths, reversals and useful discoveries.
 Do not generate ten versions of the same promise.
 
 REJECT THESE STYLES:
+- Closed-loop quote cards, poetic contrasts, or complete verdicts that give
+  away the takeaway on the pin (such as "It's Not Grace—It's Control",
+  "It Feels Rude Before It Feels Sacred", or "X Isn't Y—It's Z").
+- Any WHEN or IF headline that resolves itself on the pin without pointing
+  forward to an unrevealed set ("These [N] ...").
 - Essay excerpts and poetic observations.
 - Inspirational or therapy-sounding affirmations.
 - Vague emotional fragments.
@@ -314,20 +331,26 @@ the generator. Do not rewrite candidate wording.
 RESEARCHED FAMILIES:
 {FAMILIES}
 
+OPEN-LOOP CTR TEST (CRITICAL):
+If a reader sees ONLY this pin on Pinterest, do they already know the
+takeaway, or must they click the article to uncover the specific items?
+- REJECT (approved: false, curiosity <= 4) any headline that acts as a
+  self-contained quote card, moral, or contrast punchline (e.g.
+  "It's Not X—It's Y", "It Feels X Before It Feels Y").
+
 WHEN TEST:
-A WHEN headline must connect a real situation, condition or event to a
-meaningful thing that becomes visible, happens, changes or is revealed.
-That revelation may be behaviour, signs, words, reactions, relationship
-dynamics, consequences, risks or another supported outcome.
+A WHEN headline must connect a real situation, condition or event to an
+unrevealed set waiting inside the article ("These [N] Ways", "These [N] Things",
+"These [N] Signs", "These [N] Mistakes", etc.). REJECT any WHEN headline that
+does not point forward to an unrevealed set or that finishes the thought on
+the pin.
 
 IF TEST:
-An IF headline must connect a real condition to a meaningful insight,
-outcome, implication or discovery. That may be an interpretation, experience,
-sign, pattern, consequence, advice or other article-supported revelation.
-
-For both families, assess the logic of the condition-to-revelation link,
-the specificity of the promise and whether the article supports it.
-The opening word alone does not make a candidate a good example.
+An IF headline must connect a real condition to an unrevealed set or
+forward-pointing discovery waiting inside the article ("If You Notice These
+[N] Things...", "If [Person] Does These [N] Things...", "If You Want [X],
+Start With These [N]..."). REJECT any IF headline that delivers a standalone
+aphorism without pointing forward to unrevealed items.
 
 SCORE EACH DIMENSION FROM 1 TO 10:
 1. article_fidelity
@@ -338,13 +361,14 @@ SCORE EACH DIMENSION FROM 1 TO 10:
 6. pinterest_readability
 7. distinctiveness
 
-Reject vague, generic, essay-like, poetic, slogan-like, awkward,
-unsupported or misleading headlines.
+Reject closed-loop quote cards, poetic contrasts, vague, generic,
+essay-like, slogan-like, awkward, unsupported or misleading headlines.
 
 A candidate should normally be approved only when:
 - article_fidelity is at least 8;
 - subject_clarity is at least 7;
 - specificity is at least 7;
+- curiosity is at least 8;
 - pinterest_readability is at least 7;
 - overall score is at least 8.
 
@@ -429,8 +453,53 @@ def _is_quote_like_or_slogan(headline: str) -> bool:
         r"\bit's not about\b",
         r"\bit is not about\b",
         r"\bthe truth is\b",
+        r"\b(?:it's|it is|that's|that is)\s+not\b[^.?!]{1,60}[—–,-]\s*(?:it's|it is|that's|that is)\b",
+        r"\bnot\s+[a-z][a-z\s'-]{1,30}[—–]\s*(?:it's|it is|that's|that is)\b",
+        r"\bbefore it feels\b",
+        r"\buntil it feels\b",
+        r"\b(?:isn't|is not|wasn't|was not)\s+[a-z][a-z\s'-]{1,30}[—–,;]\s*(?:it's|it is)\b",
     )
     return any(re.search(pattern, text) for pattern in patterns)
+
+
+def _is_closed_loop_conditional(headline: str, family: str = "") -> bool:
+    text = " ".join((headline or "").split())
+    is_conditional = (
+        family in ("when_conditional_revelation", "if_conditional_discovery")
+        or bool(re.match(r"^(?:when|if)\b", text, re.IGNORECASE))
+    )
+    if not is_conditional:
+        return False
+
+    number_alt = "|".join(NUMBER_WORDS)
+    has_open_loop_pointer = (
+        bool(
+            re.search(
+                rf"\b(?:these|those|the)\s+(?:\d{{1,2}}|{number_alt})\b",
+                text,
+                re.IGNORECASE,
+            )
+        )
+        or bool(
+            re.search(
+                rf"\b(?:\d{{1,2}}|{number_alt})\s+"
+                r"(?:things|ways|signs|phrases|mistakes|shifts|clues|habits|"
+                r"tactics|reasons|steps|truths|rules|patterns|lies|"
+                r"behaviours|behaviors|lines|aspects|words)\b",
+                text,
+                re.IGNORECASE,
+            )
+        )
+        or bool(
+            re.search(
+                r"\b(?:this one|here are|here's why|here is why|"
+                r"here's what|here is what|what happens next)\b",
+                text,
+                re.IGNORECASE,
+            )
+        )
+    )
+    return not has_open_loop_pointer
 
 
 def _compact_analysis(analysis: dict) -> dict:
@@ -907,15 +976,16 @@ ARTICLE EVIDENCE PACKET:
 PREVIOUS HEADLINES FOR THIS ARTICLE:
 {json.dumps(recent_headlines, ensure_ascii=False, separators=(",", ":"))}
 
-Generate ten distinct Pinterest headlines. Aim to include two WHEN and two
-IF candidates when distinct, truthful angles are supported; use one if only
-one strong angle fits, and never force either family.
+Generate ten distinct open-loop Pinterest CTR headlines. Aim to include
+two WHEN and two IF candidates when distinct, truthful open-loop angles are
+supported; use one if only one strong angle fits, and never force either family.
 
-WHEN connects a condition or event to what becomes visible, happens, changes
-or is revealed. IF connects a condition to a meaningful insight, outcome,
-implication or discovery. Both can cover behaviours, signs, words, dynamics,
-consequences, interpretations, advice or other supported material. Neither
-is restricted to a list.
+For EVERY WHEN or IF headline, point forward to an unrevealed set
+("These [N] Ways", "These [N] Things", "These [N] Signs", "These [N] Phrases",
+"These [N] Mistakes", or "These [N] Shifts") waiting inside the article so the
+reader must click to discover the details. Never write standalone quote-card
+verdicts or poetic contrasts (e.g. "It's Not X—It's Y" or "It Feels X Before
+It Feels Y").
 
 Aim for nine numbered candidates only when the article supports honest counts.
 Use all researched families where they fit. Do not copy examples or invent
@@ -952,9 +1022,10 @@ Evaluate every candidate independently and score all seven dimensions.
 Do not rewrite candidates or approve weak headlines to fill a quota. Reject
 unsupported promises.
 
-For WHEN, judge the condition-to-revelation link, not whether it describes
-behaviour. For IF, judge the condition-to-discovery link, not whether it is
-a checklist.
+Enforce the OPEN-LOOP CTR TEST: reject any standalone quote card, poetic
+contrast ("It's Not X—It's Y", "It Feels X Before It Feels Y"), or any
+WHEN/IF headline that lacks an unresolved forward pointer ("These [N] ...")
+requiring a click to read the article.
 
 Return one evaluation for every candidate using the required JSON structure.
 """
@@ -1062,6 +1133,11 @@ def _approved_candidate_headlines(
         if _is_quote_like_or_slogan(candidate["headline"]):
             continue
 
+        if _is_closed_loop_conditional(
+            candidate["headline"], candidate.get("family", "")
+        ):
+            continue
+
         try:
             score = float(evaluation.get("score", 0))
         except (TypeError, ValueError):
@@ -1076,17 +1152,19 @@ def _approved_candidate_headlines(
             fidelity = float(dimensions.get("article_fidelity", 0))
             clarity = float(dimensions.get("subject_clarity", 0))
             specificity = float(dimensions.get("specificity", 0))
+            curiosity = float(dimensions.get("curiosity", 0))
             readability = float(
                 dimensions.get("pinterest_readability", 0)
             )
         except (TypeError, ValueError):
-            fidelity = clarity = specificity = readability = 0
+            fidelity = clarity = specificity = curiosity = readability = 0
 
         if (
             score < 8
             or fidelity < 8
             or clarity < 7
             or specificity < 7
+            or curiosity < 8
             or readability < 7
         ):
             continue
@@ -1127,6 +1205,9 @@ def _select_valid_result(
             _normalise_headline(item["headline"])
             for item in candidates
             if not _is_quote_like_or_slogan(item["headline"])
+            and not _is_closed_loop_conditional(
+                item["headline"], item.get("family", "")
+            )
         }
     else:
         approved_keys = {
@@ -1144,6 +1225,11 @@ def _select_valid_result(
             continue
 
         if _is_quote_like_or_slogan(headline):
+            continue
+
+        if _is_closed_loop_conditional(
+            headline, candidate.get("family", "")
+        ):
             continue
 
         if any(
