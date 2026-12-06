@@ -20,14 +20,15 @@ TEMPLATES = [
     {"html_file": "pin_template_terracotta.html", "uppercase": False},
     {"html_file": "pin_template_marble.html",     "uppercase": False},
     {"html_file": "pin_template_red.html",        "uppercase": False},
-    {"html_file": "pin_template_mint.html",       "uppercase": False},
+    {"html_file": "pin_template_mint.html",         "uppercase": False},
+    {"html_file": "pin_template_butter_blush.html", "uppercase": False},
 ]
 
 
 def _build_headline_html(headline: str, blue_words: list, uppercase: bool = True) -> str:
     """Wrap accent words in <span class='accent'>; optionally uppercase the text."""
     text = headline.upper() if uppercase else headline
-
+    
     # Build a case-matched version of each blue_word to locate it in `text`
     highlights = []
     for phrase in blue_words:
@@ -35,7 +36,7 @@ def _build_headline_html(headline: str, blue_words: list, uppercase: bool = True
         pattern = re.compile(re.escape(search_phrase), re.IGNORECASE)
         for match in pattern.finditer(text):
             highlights.append((match.start(), match.end(), match.group()))
-
+    
     # Sort by position, remove overlaps
     highlights.sort(key=lambda x: x[0])
     deduped = []
@@ -44,7 +45,7 @@ def _build_headline_html(headline: str, blue_words: list, uppercase: bool = True
         if start >= last_end:
             deduped.append((start, end, word))
             last_end = end
-
+    
     result = ""
     last_pos = 0
     for start, end, word in deduped:
@@ -52,37 +53,37 @@ def _build_headline_html(headline: str, blue_words: list, uppercase: bool = True
         result += f'<span class="accent">{word}</span>'
         last_pos = end
     result += text[last_pos:]
-
+    
     return result
 
 
 def generate_image(headline: str, blue_words: list, filename: str) -> str:
     OUTPUT_DIR.mkdir(exist_ok=True)
     output_path = OUTPUT_DIR / filename
-
+    
     brand_name = os.getenv("BRAND_NAME", "Narc Spotlight")
     brand_url  = os.getenv("BRAND_URL",  "narcspotlight.com")
-
+    
     # Pick template by cycling on the post index embedded in the filename
     # (filename format: "pin_{post_index}_{timestamp}.png")
     post_idx = 0
     m = re.match(r"pin_(\d+)_", filename)
     if m:
         post_idx = int(m.group(1))
-
+    
     tpl_cfg = TEMPLATES[post_idx % len(TEMPLATES)]
     template_path = TEMPLATES_DIR / tpl_cfg["html_file"]
     uppercase = tpl_cfg["uppercase"]
-
+    
     template = template_path.read_text(encoding="utf-8")
     headline_html = _build_headline_html(headline, blue_words, uppercase=uppercase)
     html = template.replace("{{HEADLINE_HTML}}", headline_html)
     html = html.replace("{{BRAND_NAME}}", brand_name)
     html = html.replace("{{BRAND_URL}}",  brand_url)
-
+    
     temp_html = OUTPUT_DIR / "_temp_pin.html"
     temp_html.write_text(html, encoding="utf-8")
-
+    
     try:
         with sync_playwright() as p:
             browser = p.chromium.launch()
@@ -98,5 +99,5 @@ def generate_image(headline: str, blue_words: list, filename: str) -> str:
     finally:
         if temp_html.exists():
             temp_html.unlink()
-
+    
     return str(output_path)
