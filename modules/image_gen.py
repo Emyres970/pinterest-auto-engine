@@ -22,6 +22,7 @@ TEMPLATES = [
     {"html_file": "pin_template_red.html",        "uppercase": False},
     {"html_file": "pin_template_mint.html",         "uppercase": False},
     {"html_file": "pin_template_butter_blush.html", "uppercase": False},
+    {"html_file": "pin_template_label_frame.html",  "uppercase": True},
 ]
 
 
