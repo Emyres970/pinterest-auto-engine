@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Roboto+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1000px;
+    height: 1500px;
+    background-color: #EDE5D8;
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(188, 214, 198, 0.85) 0%, transparent 56%),
+      radial-gradient(circle at 88% 16%, rgba(242, 196, 176, 0.82) 0%, transparent 54%),
+      radial-gradient(circle at 16% 86%, rgba(235, 207, 168, 0.80) 0%, transparent 58%),
+      radial-gradient(circle at 86% 84%, rgba(219, 186, 200, 0.78) 0%, transparent 56%);
+    padding: 26px;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .frame {
+    width: 100%;
+    height: 100%;
+    border: 3px solid #161616;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 34px 22px 22px;
+    overflow: hidden;
+  }
+
+  .main {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .headline-stage {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .hl-measure {
+    display: block;
+    text-align: center;
+    font-family: 'Roboto Condensed', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.5px;
+    text-transform: uppercase;
+  }
+
+  .hl-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border-radius: 14px;
+    padding: 6px 24px;
+    max-width: 100%;
+  }
+
+  .hl-row-text {
+    font-family: 'Roboto Condensed', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.5px;
+    color: #111111;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .hl-row-text .accent,
+  .hl-measure .accent {
+    color: #DD3535;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    width: 100%;
+    padding-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-badge {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 9px 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-name {
+    font-family: 'Montserrat', Arial, Helvetica, sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 4.5px;
+    color: #161616;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="main">
+      <div class="headline-stage" id="stage"></div>
+    </div>
+    <div class="footer">
+      <div class="brand-badge">
+        <div class="brand-name">{{BRAND_NAME}}</div>
+      </div>
+    </div>
+  </div>
+
+  <template id="hl-source">{{HEADLINE_HTML}}</template>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const source = document.getElementById('hl-source');
+
+      // Extract word tokens while preserving <span class="accent"> state
+      const tokens = [];
+      function walk(node, isAccent) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const parts = node.textContent.trim().split(/\s+/).filter(Boolean);
+          for (const word of parts) {
+            tokens.push({ word, accent: isAccent });
+          }
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const nextAccent = isAccent || node.classList.contains('accent');
+          for (const child of node.childNodes) {
+            walk(child, nextAccent);
+          }
+        }
+      }
+      for (const child of source.content.childNodes) {
+        walk(child, false);
+      }
+
+      if (!tokens.length) return;
+
+      function measureLinesAtSize(fontSize, maxW) {
+        const measureBox = document.createElement('div');
+        measureBox.className = 'hl-measure';
+        measureBox.style.width = Math.max(240, maxW - 52) + 'px';
+        measureBox.style.fontSize = fontSize + 'px';
+        measureBox.style.visibility = 'hidden';
+
+        const spans = [];
+        tokens.forEach((tok, idx) => {
+          if (idx > 0) measureBox.appendChild(document.createTextNode(' '));
+          const span = document.createElement('span');
+          span.textContent = tok.word;
+          if (tok.accent) span.className = 'accent';
+          measureBox.appendChild(span);
+          spans.push({ span, tok });
+        });
+
+        stage.innerHTML = '';
+        stage.appendChild(measureBox);
+
+        const lines = [];
+        let currentLine = [];
+        let currentTop = null;
+        const lineThreshold = Math.max(12, fontSize * 0.42);
+
+        for (const item of spans) {
+          const top = item.span.getBoundingClientRect().top;
+          if (currentTop === null || Math.abs(top - currentTop) <= lineThreshold) {
+            currentLine.push(item.tok);
+            if (currentTop === null) currentTop = top;
+          } else {
+            lines.push(currentLine);
+            currentLine = [item.tok];
+            currentTop = top;
+          }
+        }
+        if (currentLine.length) lines.push(currentLine);
+        return lines;
+      }
+
+      function renderRows(lines, fontSize) {
+        stage.innerHTML = '';
+        for (const line of lines) {
+          const row = document.createElement('div');
+          row.className = 'hl-row';
+
+          const textEl = document.createElement('div');
+          textEl.className = 'hl-row-text';
+          textEl.style.fontSize = fontSize + 'px';
+
+          line.forEach((tok, idx) => {
+            if (idx > 0) textEl.appendChild(document.createTextNode(' '));
+            if (tok.accent) {
+              const span = document.createElement('span');
+              span.className = 'accent';
+              span.textContent = tok.word;
+              textEl.appendChild(span);
+            } else {
+              textEl.appendChild(document.createTextNode(tok.word));
+            }
+          });
+
+          row.appendChild(textEl);
+          stage.appendChild(row);
+        }
+      }
+
+      function layoutHeadline() {
+        const mainBox = stage.parentElement;
+        const maxH = mainBox.clientHeight - 8;
+        const maxW = mainBox.clientWidth - 4;
+
+        let size = 152;
+        const minSize = 75;
+        while (size >= minSize) {
+          const lines = measureLinesAtSize(size, maxW);
+          renderRows(lines, size);
+
+          const rows = Array.from(stage.querySelectorAll('.hl-row'));
+          const totalHeight = stage.scrollHeight;
+          const widestRow = rows.reduce((mx, r) => Math.max(mx, r.scrollWidth), 0);
+
+          if ((totalHeight <= maxH && widestRow <= maxW) || size === minSize) {
+            break;
+          }
+          size = Math.max(minSize, size - 2);
+        }
+      }
+
+      layoutHeadline();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(layoutHeadline);
+      }
+      window.addEventListener('load', layoutHeadline);
+    })();
+  </script>
+</body>
+</html>
