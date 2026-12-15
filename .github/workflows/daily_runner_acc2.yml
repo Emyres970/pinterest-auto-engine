@@ -1,9 +1,15 @@
 name: Pinterest Automation — Narc Spotlight
 
 on:
-  schedule:
-    - cron: '0 12 * * *'
+  # PAUSED while domain block with Pinterest is resolved.
+  # To resume daily runs, uncomment the schedule lines below and set
+  # AUTOMATION_PAUSED to 'false'.
+  # schedule:
+  #   - cron: '0 12 * * *'
   workflow_dispatch:
+
+env:
+  AUTOMATION_PAUSED: 'true'
 
 permissions:
   contents: write
@@ -13,21 +19,31 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Automation paused notice
+        if: ${{ env.AUTOMATION_PAUSED == 'true' }}
+        run: |
+          echo "Pinterest automation is currently paused (AUTOMATION_PAUSED=true)."
+          echo "Set AUTOMATION_PAUSED to 'false' and uncomment the schedule trigger to resume."
+
       - name: Checkout code
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         uses: actions/checkout@v4
 
       - name: Set up Python
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         run: |
           pip install -r requirements.txt
           playwright install chromium
           playwright install-deps chromium
 
       - name: Restore Pinterest session cookies
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         run: |
           if [ -n "$PINTEREST_COOKIES_B64" ]; then
             echo "$PINTEREST_COOKIES_B64" | base64 -d > .pinterest_cookies.json
@@ -39,6 +55,7 @@ jobs:
           PINTEREST_COOKIES_B64: ${{ secrets.PINTEREST_COOKIES_B64_ACC2 }}
 
       - name: Clear Pinterest drafts
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         continue-on-error: true
         env:
           PINTEREST_EMAIL: ${{ secrets.PINTEREST_EMAIL_ACC2 }}
@@ -46,6 +63,7 @@ jobs:
         run: python clear_drafts.py
 
       - name: Run automation
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
@@ -59,7 +77,7 @@ jobs:
         run: python main.py
 
       - name: Save updated cookies as artifact
-        if: always()
+        if: ${{ always() && env.AUTOMATION_PAUSED != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: narc-spotlight-cookies-${{ github.run_number }}
@@ -68,7 +86,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save debug screenshots/HTML as artifact
-        if: always()
+        if: ${{ always() && env.AUTOMATION_PAUSED != 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: narc-spotlight-debug-${{ github.run_number }}
@@ -79,6 +97,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit tracker update
+        if: ${{ env.AUTOMATION_PAUSED != 'true' }}
         run: |
           git config user.name 'PinterestBot'
           git config user.email 'bot@noreply.github.com'
