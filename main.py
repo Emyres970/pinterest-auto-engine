@@ -1,4 +1,3 @@
-
 import json
 import os
 import time
@@ -27,6 +26,9 @@ from modules.tracker import (
     log_result,
 )
 
+AUTOMATION_PAUSED = os.getenv("AUTOMATION_PAUSED", "false").strip().lower() in (
+    "1", "true", "yes", "on"
+)
 PINS_PER_DAY = int(os.getenv("PINS_PER_DAY", "15"))
 DELAY = int(os.getenv("DELAY_BETWEEN_PINS", "180"))
 BOARD = os.getenv("PINTEREST_BOARD_NAME", "")
@@ -94,6 +96,13 @@ def _print_run_summary(stats: dict, failure_stages: Counter):
 
 
 def run():
+    if AUTOMATION_PAUSED:
+        log.info(
+            "Automation is currently paused (AUTOMATION_PAUSED=true). "
+            "Exiting cleanly without scraping or posting."
+        )
+        return
+
     posts = get_next_posts(PINS_PER_DAY)
 
     stats = {
