@@ -1,15 +1,12 @@
 name: Pinterest Automation
 
 on:
-  # PAUSED while domain block with Pinterest is resolved.
-  # To resume daily runs, uncomment the schedule lines below and set
-  # AUTOMATION_PAUSED to 'false'.
-  # schedule:
-  #   - cron: '0 8 * * *'
+  schedule:
+    - cron: '0 8 * * *'
   workflow_dispatch:
 
 env:
-  AUTOMATION_PAUSED: 'true'
+  AUTOMATION_PAUSED: 'false'
 
 permissions:
   contents: write
